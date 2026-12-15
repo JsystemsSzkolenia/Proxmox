@@ -64,7 +64,7 @@ Na koniec sprawdź działanie reguł, testując komunikację między instancjami
 
 ---
 
-## Zadanie 3: Firewall kontenerów
+## Zadanie 3: Firewall kontenerów/maszyn wirtualnych
 
 Skonfiguruj firewall uruchomionych kontenerów znajdujących się na **Proxmox01**. Zezwól na komunikację tych kontenerów wyłącznie z hostem **Proxmox01**, a komunikację z innymi hostami zablokuj.
 
@@ -79,6 +79,7 @@ Utwórz klaster złożony z trzech węzłów: **Proxmox01**, **Proxmox02** i **P
 W Proxmox VE nie ma podziału na węzły typu master i slave. Wybierz jednak pierwszy węzeł, na którym zainicjujesz klaster:
 
 1. Utwórz klaster na **Proxmox01**.
+   1. Jezeli wybierzasz **Proxmox01** jako pierwszy węzeł, zainicjuj na nim klaster to pamietaj ze adresem klastra do ktorego sie laczysz bedzie jego adres IP a adres wezła do ktorego sie przyłaczasz bedzie jego adres IP. Pamietaj tez o poprwnym wskazaniu adresu IP w tej sieci w ktorej bedzie on wymagany.
 2. Dołącz do niego **Proxmox02** oraz **Proxmox03**.
 3. Wykorzystaj adresy z obu sieci — `192.168.254.0/24` i `192.168.255.0/24` — do skonfigurowania redundantnego połączenia między węzłami.
 4. Dostosuj reguły firewalla, aby zezwalały na wymagany ruch przez oba interfejsy i ich adresy IP.
