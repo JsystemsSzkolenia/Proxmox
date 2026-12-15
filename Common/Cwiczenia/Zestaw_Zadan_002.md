@@ -80,9 +80,10 @@ W Proxmox VE nie ma podziału na węzły typu master i slave. Wybierz jednak pie
 
 1. Utwórz klaster na **Proxmox01**.
    1. Jezeli wybierzasz **Proxmox01** jako pierwszy węzeł, zainicjuj na nim klaster to pamietaj ze adresem klastra do ktorego sie laczysz bedzie jego adres IP a adres wezła do ktorego sie przyłaczasz bedzie jego adres IP. Pamietaj tez o poprwnym wskazaniu adresu IP w tej sieci w ktorej bedzie on wymagany.
-2. Dołącz do niego **Proxmox02** oraz **Proxmox03**.
-3. Wykorzystaj adresy z obu sieci — `192.168.254.0/24` i `192.168.255.0/24` — do skonfigurowania redundantnego połączenia między węzłami.
-4. Dostosuj reguły firewalla, aby zezwalały na wymagany ruch przez oba interfejsy i ich adresy IP.
+2. Dołącz do niego **Proxmox02** 
+3. Dołącz do niego **Proxmox03**.
+4. Wykorzystaj adresy z obu sieci — `192.168.254.0/24` i `192.168.255.0/24` — do skonfigurowania redundantnego połączenia między węzłami.
+5. Dostosuj reguły firewalla, aby zezwalały na wymagany ruch przez oba interfejsy i ich adresy IP.
 
 > **Uwaga:** To ćwiczenie ma dodatkowe utrudnienie — na poszczególnych węzłach działają już kontenery. Uwzględnij to przy planowaniu dołączania węzłów do klastra.
 
