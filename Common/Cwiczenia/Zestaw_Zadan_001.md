@@ -256,6 +256,9 @@ Wykonaj również kopie zapasowe wszystkich kontenerów w przestrzeni nazw `test
 | Proxmox02 | `test` | `ct-ubuntu-26-proxmox02-test`, `ct-ubuntu-24-proxmox02-test` |
 | Proxmox03 | `test` | `ct-ubuntu-26-proxmox03-test`, `ct-ubuntu-24-proxmox03-test` |
 
+Po utworzeniu Kopii zaposowych sprawdz po stronie PBS, czy kopie zostały poprawnie zapisane i są dostępne w odpowiednich przestrzeniach nazw.
+Dodaj tez opcje szyfrowania i wersyfikacje automatyczna kopii w PBS.
+
 ---
 
 
