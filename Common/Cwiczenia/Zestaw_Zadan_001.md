@@ -1,339 +1,261 @@
-# Zestaw Zadań 001
+# Zestaw zadań 001
 
-Ten zestaw zadanian zawiera przykładowe zadania do rozwiazania przez uczestnika szkolenia.
-Uczestnik powinien samodzielnie spróbować rozwiązać każde z zadań, korzystając z wiedzy zdobytej podczas szkolenia.
-W przypadku trudności, uczestnik może skonsultować się z prowadzącym lub skorzystać z dodatkowych materiałów szkoleniowych.
+Ten zestaw zawiera przykładowe zadania do samodzielnego wykonania przez uczestników szkolenia. Rozwiązując je, korzystaj z wiedzy zdobytej podczas zajęć. W razie trudności skonsultuj się z prowadzącym lub sięgnij do dodatkowych materiałów szkoleniowych.
 
-## Legenda:
+## Środowisko szkoleniowe
 
-- **Proxmox01** 
-  - Hostname: `pvedemo01` 
-  - Adres IP: `192.168.254.100` 
-  - Interfejs sieciowy: `vmbr0`
+| Instancja | Nazwa hosta (hostname) | Adres IP | Interfejs sieciowy |
+| --- | --- | --- | --- |
+| Proxmox01 | `pvedemo01` | `192.168.254.100` | `vmbr0` |
+| Proxmox02 | `pvedemo02` | `192.168.254.101` | `vmbr0` |
+| Proxmox03 | `pvedemo03` | `192.168.254.102` | `vmbr0` |
+| Proxmox Backup Server | `ppvedemo01pbs` | `192.168.254.103` | `enp1s0` |
 
-- **Proxmox02**
-  - Hostname: `pvedemo02`
-  - Adres IP: `192.168.254.101`
-  - Interfejs sieciowy: `vmbr0`
+## Spis zadań
 
-- **Proxmox03**
-  - Hostname: `pvedemo03`
-  - Adres IP: `192.168.254.102`
-  - Interfejs sieciowy: `vmbr0`
-
-- **Proxmox Backup Server**
-  - Hostname: `ppvedemo01pbs`
-  - Adres IP: `192.168.254.103`
-  - Interfejs sieciowy: `enp1s0`
-
----
-
-
-## Zadanie 1
-
-W tym zadaniu będziemy konfigurować `NFS` storage dla naszych trzech instancji standalone (`Proxmox01`, `Proxmox02`, `Proxmox03`). 
-Obecnie nie mamy jeszcze naszych wezłów w konfiguracji Klaster Proxmox, dlatego będziemy działać na pojedynczych instancjach. Zatem na każdej instancji skonfigurujemy `NFS` storage niezależnie.
-
-Dane do konfiguracji NFS storage:
-  - Adres servera NFS: `192.168.254.1`
-  - Ścieżka eksportu NFS: `/srv/nfs/shared`
-  - Content type: `Backup, ISO image, Container template`
-
-Utworzony storage wykorzystamy do przechowywania:
-  - backupów, 
-  - obrazów ISO,
-  - oraz szablonów kontenerów na każdej z naszych instancji Proxmox.
-
-Po utworzeniu tego storage, pobierz:
-  - CT (Container Template) Ubuntu 26.04,
-  - CT (Container Template) Ubuntu 24.04
-i zapisz na utworzonym NFS storage.
+1. [Magazyn NFS](#zadanie-1-magazyn-nfs)
+2. [Kontenery LXC](#zadanie-2-kontenery-lxc)
+3. [Kopie zapasowe kontenerów](#zadanie-3-kopie-zapasowe-kontenerów)
+4. [Weryfikacja kopii zapasowych](#zadanie-4-weryfikacja-kopii-zapasowych)
+5. [Aktualizacja Proxmox Backup Server](#zadanie-5-aktualizacja-proxmox-backup-server)
+6. [Konta użytkowników i 2FA](#zadanie-6-konta-użytkowników-i-2fa)
+7. [Limity przepustowości](#zadanie-7-limity-przepustowości)
+8. [Magazyny danych na PBS](#zadanie-8-magazyny-danych-na-pbs)
+9. [Przestrzenie nazw](#zadanie-9-przestrzenie-nazw)
+10. [Uprawnienia do przestrzeni nazw](#zadanie-10-uprawnienia-do-przestrzeni-nazw)
+11. [Integracja PBS z Proxmox VE](#zadanie-11-integracja-pbs-z-proxmox-ve)
 
 ---
+<br />
+<br />
 
+## Zadanie 1: Magazyn NFS
 
-## Zadanie 2
+Skonfiguruj magazyn NFS na trzech samodzielnych instancjach: **Proxmox01**, **Proxmox02** i **Proxmox03**. Węzły nie tworzą jeszcze klastra Proxmox VE, dlatego konfigurację wykonaj osobno na każdej instancji.
 
-Na bazie pobranego CT:
- - Ubuntu 26.04
- - Ubuntu 24.04
-utwórz nowe kontenery na każdej z naszych instancji Proxmox (`Proxmox01`, `Proxmox02`, `Proxmox03`), korzystając z utworzonego wcześniej `NFS` storage jako źródła szablonów. 
-Maszyny CT:
- - Ubuntu 26.04
- - Ubuntu 24.04
-jako miejsce przechowywania ich dysku wybierz lokalny storage `local-lvm`. Dyski utworz z `5GB` każda.
+Użyj następujących ustawień:
 
-Na proxmox01 utworz dwa kontenery o nazwach:
-- `ct-ubuntu-26-proxmox01`
-- `ct-ubuntu-24-proxmox01`
+| Parametr | Wartość |
+| --- | --- |
+| Adres serwera NFS | `192.168.254.1` |
+| Ścieżka eksportu NFS | `/srv/nfs/shared` |
+| Typy zawartości (Content type) | `Backup`, `ISO image`, `Container template` |
 
-Na proxmox02 utworz dwa kontenery o nazwach:
-- `ct-ubuntu-26-proxmox02`
-- `ct-ubuntu-24-proxmox02`
+Magazyn będzie służył do przechowywania kopii zapasowych, obrazów ISO oraz szablonów kontenerów.
 
-Na proxmox03 utworz dwa kontenery o nazwach:
-- `ct-ubuntu-26-proxmox03`
-- `ct-ubuntu-24-proxmox03`
+Po dodaniu magazynu pobierz i zapisz na nim szablony kontenerów (CT):
 
-Na każdym systemie operacyjnym zainstaluj pakiety `nginx`:
+- Ubuntu 26.04;
+- Ubuntu 24.04.
+
+---
+<br />
+<br />
+
+## Zadanie 2: Kontenery LXC
+
+Na każdej instancji Proxmox VE utwórz po dwa kontenery, korzystając z szablonów Ubuntu 26.04 i Ubuntu 24.04 zapisanych na magazynie NFS.
+
+Dyski kontenerów umieść na lokalnym magazynie `local-lvm`. **Rozmiar dysku każdego kontenera: 5 GB.**
+
+| Instancja | Kontener z Ubuntu 26.04 | Kontener z Ubuntu 24.04 |
+| --- | --- | --- |
+| Proxmox01 | `ct-ubuntu-26-proxmox01` | `ct-ubuntu-24-proxmox01` |
+| Proxmox02 | `ct-ubuntu-26-proxmox02` | `ct-ubuntu-24-proxmox02` |
+| Proxmox03 | `ct-ubuntu-26-proxmox03` | `ct-ubuntu-24-proxmox03` |
+
+W każdym kontenerze zainstaluj pakiet `nginx`:
 
 ```bash
 apt update
 apt install -y nginx
 ```
 
-Możesz w tym celu wykorzystać template z jednego naszego kontenera jako wzorzec do tworzenia kolejnych kontenerów.
-Jak stworzyć template z istniejącego kontenera:
-1. Zatrzymaj kontener, który chcesz użyć jako wzorzec.
-2. W Proxmox VE przejdź do zakładki `CT` i wybierz kontener.
-3. Kliknij `More` -> `Convert to Template`.
-4. Template zostanie zapisany na wybranym storage i będzie dostępny do tworzenia nowych kontenerów.
+### Opcjonalnie: przygotowanie szablonu kontenera
+
+Możesz wykorzystać skonfigurowany kontener jako wzorzec do tworzenia kolejnych kontenerów z tą samą wersją Ubuntu.
+
+1. Zatrzymaj kontener, który ma posłużyć jako wzorzec.
+2. W interfejsie Proxmox VE wybierz ten kontener (CT).
+3. Wybierz **More → Convert to Template**.
+4. Wykorzystaj utworzony szablon do tworzenia kolejnych kontenerów.
+
+---
+<br />
+<br />
+
+## Zadanie 3: Kopie zapasowe kontenerów
+
+Wykonaj kopie zapasowe wszystkich sześciu kontenerów utworzonych w zadaniu 2.
+
+1. Na każdej instancji wykonaj kopie jej kontenerów na lokalnym magazynie `local`.
+2. Następnie wykonaj kopie tych samych kontenerów na magazynie `NFS`.
+
+| Instancja | Kontenery do uwzględnienia w kopiach zapasowych |
+| --- | --- |
+| Proxmox01 | `ct-ubuntu-26-proxmox01`, `ct-ubuntu-24-proxmox01` |
+| Proxmox02 | `ct-ubuntu-26-proxmox02`, `ct-ubuntu-24-proxmox02` |
+| Proxmox03 | `ct-ubuntu-26-proxmox03`, `ct-ubuntu-24-proxmox03` |
+
+---
+<br />
+<br />
+
+## Zadanie 4: Weryfikacja kopii zapasowych
+
+Sprawdź integralność kopii zapasowych utworzonych w poprzednim zadaniu. Upewnij się, że wszystkie kopie są dostępne i poprawnie zapisane na magazynach `local` oraz `NFS`.
+
+> **Pytanie:** Co możesz zrobić, aby usprawnić tworzenie kopii zapasowych na magazynie NFS?
+
+---
+<br />
+<br />
+
+## Zadanie 5: Aktualizacja Proxmox Backup Server
+
+Przygotuj Proxmox Backup Server (PBS) do dalszych ćwiczeń:
+
+1. Przejdź do **Administration → Repositories** i skonfiguruj repozytorium `no-subscription`.
+2. Następnie przejdź do **Administration → Updates** i wykonaj aktualizację systemu.
+
+---
+<br />
+<br />
+
+## Zadanie 6: Konta użytkowników i 2FA
+
+W Proxmox Backup Server przejdź do **Configuration → Access Control** i utwórz następujące konta:
+
+| Przeznaczenie | Nazwa użytkownika |
+| --- | --- |
+| Dostęp dla Proxmox01 | `user-proxmox01` |
+| Dostęp dla Proxmox02 | `user-proxmox02` |
+| Dostęp dla Proxmox03 | `user-proxmox03` |
+| Globalne konto administracyjne | `user-global-admin` |
+
+Dla każdego konta ustaw **silne i unikalne hasło**.
+
+Następnie skonfiguruj uwierzytelnianie dwuskładnikowe (2FA) dla wszystkich użytkowników w sekcji **Configuration → Access Control → Two-Factor Authentication**.
+
+---
+<br />
+<br />
+
+## Zadanie 7: Limity przepustowości
+
+W Proxmox Backup Server przejdź do **Configuration → Traffic Control**. Przygotuj reguły kontroli ruchu (Traffic Control Rule) dla użytkowników zgodnie z poniższymi wartościami:
+
+| Użytkownik | Rate In | Rate Out | Burst In | Burst Out |
+| --- | --- | --- | --- | --- |
+| `user-proxmox01` | 150 MiB/s | 150 MiB/s | 150 MiB/s | 150 MiB/s |
+| `user-proxmox02` | 150 MiB/s | 150 MiB/s | 150 MiB/s | 150 MiB/s |
+| `user-proxmox03` | 150 MiB/s | 150 MiB/s | 150 MiB/s | 150 MiB/s |
+| `user-global-admin` | 200 MiB/s | 200 MiB/s | 200 MiB/s | 200 MiB/s |
+
+---
+<br />
+<br />
+
+## Zadanie 8: Magazyny danych na PBS
+
+W Proxmox Backup Server przejdź do **Administration → Storage / Disks** i skonfiguruj dwa magazyny danych dla kopii zapasowych.
+
+### Magazyn Directory
+
+Dodaj magazyn typu **Directory** na dysku `/dev/vde`:
+
+| Parametr | Wartość |
+| --- | --- |
+| Filesystem | `ext4` |
+| Name | `backup-vde` |
+| Add as Datastore | Zaznaczone |
+| Removable datastore | Niezaznaczone |
+
+### Magazyn ZFS
+
+Dodaj magazyn typu **ZFS** z poziomem RAID **RAIDZ1**, wykorzystując dyski `/dev/vdb`, `/dev/vdc` i `/dev/vdd`:
+
+| Parametr | Wartość |
+| --- | --- |
+| Name | `backup-zfs` |
+| Add as Datastore | Zaznaczone |
+| Compression | `on` |
+| ashift | `12` |
+
+---
+<br />
+<br />
+
+## Zadanie 9: Przestrzenie nazw
+
+W obu magazynach danych — `backup-vde` i `backup-zfs` — przejdź do sekcji **Content** i utwórz następujące przestrzenie nazw (Namespace):
+
+- `proxmox01`;
+- `proxmox02`;
+- `proxmox03`;
+- `test`;
+- `dev`;
+- `prod`.
+
+---
+<br />
+<br />
+
+## Zadanie 10: Uprawnienia do przestrzeni nazw
+
+W Proxmox Backup Server wybierz odpowiedni **Datastore → Permissions** i dodaj reguły uprawnień zgodnie z tabelą.
+
+| Ścieżka (Path) | Użytkownik (User) | Rola (Role) |
+| --- | --- | --- |
+| `/datastore/backup-vde/proxmox01` | `user-proxmox01` | `DatastoreAdmin` |
+| `/datastore/backup-vde/proxmox01` | `user-global-admin` | `Admin` |
+| `/datastore/backup-vde/proxmox02` | `user-proxmox02` | `DatastoreAdmin` |
+| `/datastore/backup-vde/proxmox02` | `user-global-admin` | `Admin` |
+| `/datastore/backup-vde/proxmox03` | `user-proxmox03` | `DatastoreAdmin` |
+| `/datastore/backup-vde/proxmox03` | `user-global-admin` | `Admin` |
+| `/datastore/backup-vde/test` | `user-global-admin` | `Admin` |
+| `/datastore/backup-vde/dev` | `user-global-admin` | `Admin` |
+| `/datastore/backup-vde/prod` | `user-global-admin` | `Admin` |
+| `/datastore/backup-zfs/proxmox01` | `user-proxmox01` | `DatastoreAdmin` |
+| `/datastore/backup-zfs/proxmox01` | `user-global-admin` | `Admin` |
+| `/datastore/backup-zfs/proxmox02` | `user-proxmox02` | `DatastoreAdmin` |
+| `/datastore/backup-zfs/proxmox02` | `user-global-admin` | `Admin` |
+| `/datastore/backup-zfs/proxmox03` | `user-proxmox03` | `DatastoreAdmin` |
+| `/datastore/backup-zfs/proxmox03` | `user-global-admin` | `Admin` |
+| `/datastore/backup-zfs/test` | `user-global-admin` | `Admin` |
+| `/datastore/backup-zfs/dev` | `user-global-admin` | `Admin` |
+| `/datastore/backup-zfs/prod` | `user-global-admin` | `Admin` |
+
+---
+<br />
+<br />
+
+## Zadanie 11: Integracja PBS z Proxmox VE
+
+Podłącz utworzone magazyny danych PBS do instancji Proxmox VE. Przypisz do nich odpowiednie przestrzenie nazw:
+
+| Instancja | Dedykowana przestrzeń nazw | Wspólne przestrzenie nazw |
+| --- | --- | --- |
+| Proxmox01 | `proxmox01` | `test`, `dev`, `prod` |
+| Proxmox02 | `proxmox02` | `test`, `dev`, `prod` |
+| Proxmox03 | `proxmox03` | `test`, `dev`, `prod` |
+
+Po dodaniu magazynów wykonaj kopie zapasowe kontenerów w dedykowanych przestrzeniach nazw:
+
+| Instancja | Przestrzeń nazw | Kontenery |
+| --- | --- | --- |
+| Proxmox01 | `proxmox01` | `ct-ubuntu-26-proxmox01`, `ct-ubuntu-24-proxmox01` |
+| Proxmox02 | `proxmox02` | `ct-ubuntu-26-proxmox02`, `ct-ubuntu-24-proxmox02` |
+| Proxmox03 | `proxmox03` | `ct-ubuntu-26-proxmox03`, `ct-ubuntu-24-proxmox03` |
+
+Wykonaj również kopie zapasowe wszystkich kontenerów w przestrzeni nazw `test`:
+
+| Instancja | Przestrzeń nazw | Kontenery |
+| --- | --- | --- |
+| Proxmox01 | `test` | `ct-ubuntu-26-proxmox01-test`, `ct-ubuntu-24-proxmox01-test` |
+| Proxmox02 | `test` | `ct-ubuntu-26-proxmox02-test`, `ct-ubuntu-24-proxmox02-test` |
+| Proxmox03 | `test` | `ct-ubuntu-26-proxmox03-test`, `ct-ubuntu-24-proxmox03-test` |
 
 ---
 
 
-## Zadanie 3
-
-W tym zadaniu stwórz backup kazdego kontenera utworzonego w poprzednim zadaniu. 
-Backupy przechowuj na storage `local`:
-Na proxmox01 wykonaj backupy dla kontenerów na storage `local`:
-- `ct-ubuntu-26-proxmox01`
-- `ct-ubuntu-24-proxmox01`
-
-Na proxmox02 wykonaj backupy dla kontenerów na storage `local`:
-- `ct-ubuntu-26-proxmox02`
-- `ct-ubuntu-24-proxmox02`
-
-Na proxmox03 wykonaj backupy dla kontenerów:
-- `ct-ubuntu-26-proxmox03`
-- `ct-ubuntu-24-proxmox03`
-
-Jak będziesz miał utworzone backupy na storage `local`, przejdź do utworzenia backupów dla tych wszystkich kontenerów na storage `NFS`:
-Przejdź do utworzenia backupów dla tych wszystkich kontenerów na storage `NFS`:
-
-Na proxmox01 wykonaj backupy dla kontenerów na storage `NFS`:
-- `ct-ubuntu-26-proxmox01`
-- `ct-ubuntu-24-proxmox01`
-
-Na proxmox02 wykonaj backupy dla kontenerów na storage `NFS`:
-- `ct-ubuntu-26-proxmox02`
-- `ct-ubuntu-24-proxmox02`
-
-Na proxmox03 wykonaj backupy dla kontenerów:
-- `ct-ubuntu-26-proxmox03`
-- `ct-ubuntu-24-proxmox03`
-
----
-
-
-## Zadanie 4
-
-Sprawdź integralność backupów utworzonych w poprzednim zadaniu. 
-Upewnij się, że wszystkie backupy są dostępne i poprawnie zapisane na storage `local` oraz `NFS`. 
-Co powinieneś zrobić by poprawić backup dla storage `NFS`.
-
----
-
-
-## Zadanie 5
-
-Popracujmy z naszym Proxmox Backup Server. 
-W tym zadaniu skonfigurujemy nasz proxmox backup server. 
-Wykonaj na poczatku aktualizację systemu i podepnij pakiety non-subscription. 
-Zrobisz to w: 
-  - `Administration` -> `Repositories`. Potem `Administration` -> `Updates` 
-i wykonaj aktualizację systemu.
-
----
-
-
-## Zadanie 6
-
-Skonfigurujmy użytkowników na naszym Proxmox Backup Server. 
-Utwórz nowych użytkowników. 
-Zrobisz to w `Configuration` -> `Access Control`
-
-Utwórz następujących użytkowników:
-- Dla `proxmox01` w **Proxmox Backup Server** utwórz użytkownika: 
-  - `user-proxmox01`
-- Dla `proxmox02` w **Proxmox Backup Server** utwórz użytkownika: 
-  - `user-proxmox02`
-- Dla `proxmox03` w **Proxmox Backup Server** utwórz użytkownika: 
-  - `user-proxmox03`
-- Utworz tez globalnego uzytkownika z uprawnieniami administracyjnymi:
-  - `user-global-admin`
-
-Pamietaj tylko o utwoirzeniu silnego hasla dla wszystkich użytkowników.
-Upewnij się, że hasła są unikalne i trudne do odgadnięcia.
-
-Dla kazdego uzytkownika skonfiguruj Two-Factor Authentication (2FA) w celu zwiększenia bezpieczeństwa konta.
-Możesz to zrobić w `Configuration` -> `Access Control` -> `Two-Factor Authentication`.
-
-## Zadanie 7
-
-W `Proxmox Backup Server` w sekcji `Configuration` -> `Traffic Control` możesz skonfigurować limity przepustowości dla ruchu sieciowego.
-Przygotuj Traffic Control Rule dla naszych uzytkownikow, określając limity przepustowości dla każdego z nich:
-- `user-proxmox01`
-   Rate In: 150 MiB/s
-   Rate Out: 150 MiB/s
-   Brust in: 150 MiB/s
-   Brust out: 150 MiB/s
-- `user-proxmox02`
-   Rate In: 150 MiB/s
-   Rate Out: 150 MiB/s
-   Brust in: 150 MiB/s
-   Brust out: 150 MiB/s
-- `user-proxmox03`
-   Rate In: 150 MiB/s
-   Rate Out: 150 MiB/s
-   Brust in: 150 MiB/s
-   Brust out: 150 MiB/s
-- `user-global-admin`
-   Rate In: 200 MiB/s
-   Rate Out: 200 MiB/s
-   Brust in: 200 MiB/s
-   Brust out: 200 MiB/s
-
----
-
-
-## Zadanie 8
-
-W Proxmox Backup Server w sekcji `Administration` -> `Storage / Disks` skonfiguruj storage dla backupów. 
-Dodaj `Directory` dla dysku /dev/vde
-  - Filesystem: ext4
-  - Name: backup-vde
-  - Add as Datastore - zaznaczone
-  - Removable datastore - nie zaznaczone
-
-Dodaj `ZFS` RAID Level `RAIDZ1` dla dysków /dev/vdb, /dev/vdc, /dev/vdd
-  - Name: backup-zfs
-  - Add as Datastore - zaznaczone
-  - Compression - on
-  - ashift: 12
-
----
-
-
-## Zadanie 9
-
-W utworzonych storage'ach skonfigurujmy ustawienia:
-- Dla `backup-vde`:
-  - Content:
-    - Dodajmy nastepujące `Namespace`:
-      - `proxmox01`
-      - `proxmox02`
-      - `proxmox03`
-      - `test`
-      - `dev`
-      - `prod`
-- Dla `backup-zfs`:
-  - Content:
-    - Dodajmy nastepujące `Namespace`:
-      - `proxmox01`
-      - `proxmox02`
-      - `proxmox03`
-      - `test`
-      - `dev`
-      - `prod`
-
----
-
-
-## Zadanie 10
-
-W Proxmox Backup Server na utworzonych namespace skonfigurujmy uprawnienia dla użytkowników. Robi sie to na danym `Datastore` -> `Permissions`.
-  - Dodaj użytkownika i przypisz odpowiednią rolę dla każdego namespace.
-    - Path: /datastore/backup-vde/proxmox01
-        - User: user-proxmox01
-          - Role: DatastoreAdmin
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-vde/proxmox02
-        - User: user-proxmox02
-          - Role: DatastoreAdmin
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-vde/proxmox03
-        - User: user-proxmox03
-          - Role: DatastoreAdmin
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-vde/test
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-vde/dev
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-vde/prod
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-zfs/proxmox01
-        - User: user-proxmox01
-          - Role: DatastoreAdmin
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-zfs/proxmox02
-        - User: user-proxmox02
-          - Role: DatastoreAdmin
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-zfs/proxmox03
-        - User: user-proxmox03
-          - Role: DatastoreAdmin
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-zfs/test
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-zfs/dev
-        - User: user-global-admin
-          - Role: Admin
-    - Path: /datastore/backup-zfs/prod
-        - User: user-global-admin
-          - Role: Admin
-  
----
-
-
-## Zadanie 11
-
-W tym zadaniu bedziemy teraz podłaczac utworzone storage'y Backup do naszych serwerów Proxmox.
-
-Podepminjmy odpwoednie namespace do naszych serwerów Proxmox.
-
-- Dla `proxmox01`:
-  - Namespace: `proxmox01`
-- Dla `proxmox02`:
-  - Namespace: `proxmox02`
-- Dla `proxmox03`:
-  - Namespace: `proxmox03`
-- Dla `proxmox01`,`proxmox02`,`proxmox03`:
-  - Namespace: `test`
-  - Namespace: `dev`
-  - Namespace: `prod`
-
-Po dodaniu tego staorage do serwerów Proxmox, będziemy mogli korzystać z utworzonych namespace do wykonywania backupów kontenerów.
-Wykonajmy teraz backupy kontenerów.
-
-- Dla `proxmox01` na namespace `proxmox01`:
-  - Backup kontenera: `ct-ubuntu-26-proxmox01`
-  - Backup kontenera: `ct-ubuntu-24-proxmox01`
-- Dla `proxmox02` na namespace `proxmox02`:
-  - Backup kontenera: `ct-ubuntu-26-proxmox02`
-  - Backup kontenera: `ct-ubuntu-24-proxmox02`
-- Dla `proxmox03` na namespace `proxmox03`:
-  - Backup kontenera: `ct-ubuntu-26-proxmox03`
-  - Backup kontenera: `ct-ubuntu-24-proxmox03`
-
-Wykonaj tez backupy wszystkich kontnerow na namespace `test`.
-
-- Dla `proxmox01`:
-  - Backup kontenera: `ct-ubuntu-26-proxmox01-test`
-  - Backup kontenera: `ct-ubuntu-24-proxmox01-test`
-- Dla `proxmox02`:
-  - Backup kontenera: `ct-ubuntu-26-proxmox02-test`
-  - Backup kontenera: `ct-ubuntu-24-proxmox02-test`
-- Dla `proxmox03`:
-  - Backup kontenera: `ct-ubuntu-26-proxmox03-test`
-  - Backup kontenera: `ct-ubuntu-24-proxmox03-test`
