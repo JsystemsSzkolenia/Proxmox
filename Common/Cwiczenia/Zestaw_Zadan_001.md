@@ -137,6 +137,19 @@ Dla każdego konta ustaw **silne i unikalne hasło**.
 
 Następnie skonfiguruj uwierzytelnianie dwuskładnikowe (2FA) dla wszystkich użytkowników w sekcji **Configuration → Access Control → Two-Factor Authentication**.
 
+```bash
+0: 2435-74b5-a469-6d2b
+1: 3786-61e7-63a6-a2c7
+2: 8ae5-3a1a-c008-ffa5
+3: 7393-f5e0-dba1-da74
+4: 9228-4ddf-c218-ea09
+5: 09b5-2aeb-e943-b518
+6: 58b4-929a-13ad-1e2e
+7: 78ed-9e15-3f8c-19ec
+8: 4e59-543a-a2cf-63e8
+9: 8e1d-5d0d-075f-25e2
+```
+
 ---
 <br />
 <br />
