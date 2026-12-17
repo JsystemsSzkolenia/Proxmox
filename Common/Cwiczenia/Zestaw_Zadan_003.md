@@ -25,6 +25,10 @@ Skonfigurujesz zaporę klastra `DemoCluster` i sieci SDN w Proxmox VE. W OPNsens
 
 **Proxmox Backup Server (PBS)** działa na hoście `ppvedemo01pbs`. Interfejs `enp1s0` ma adres IP `192.168.254.103`.
 
+---
+<br />
+<br />
+
 ### Dostępne magazyny danych
 
 | Magazyn | Typ | Lokalizacja |
@@ -39,6 +43,8 @@ Skonfigurujesz zaporę klastra `DemoCluster` i sieci SDN w Proxmox VE. W OPNsens
 W [zadaniu 8](#zadanie-8-rozmieszczenie-i-ochrona-danych-kontenerów-www) wykorzystasz także magazyny `lvm-thin-single-disk` i `demonfs`.
 
 ---
+<br />
+<br />
 
 ## Zadanie 1. Zapora sieciowa klastra
 
@@ -59,6 +65,8 @@ Skonfiguruj zaporę sieciową (**Firewall**) na poziomie **Datacenter** w dział
 Włącz zaporę i sprawdź, czy węzły nadal się komunikują. Przetestuj dostęp z adresu zaufanego oraz z adresu spoza listy.
 
 ---
+<br />
+<br />
 
 ## Zadanie 2. Strefy Simple dla frontendu i backendu
 
@@ -79,6 +87,8 @@ W sekcji **Datacenter → SDN** utwórz dwie strefy typu **Simple**. Sieć `vzfr
 | **SNAT** | Włączony | Wyłączony |
 
 ---
+<br />
+<br />
 
 ## Zadanie 3. Komunikacja i wysoka dostępność kontenerów
 
@@ -108,12 +118,16 @@ Dla każdej pary kontenerów zastosuj te same reguły zapory.
 Skonfiguruj HA zgodnie z tabelą. Sprawdź, czy zapora zezwala na komunikację w obrębie każdej pary i blokuje dostęp do backendu z pozostałych środowisk.
 
 ---
+<br />
+<br />
 
 ## Zadanie 4. Przywrócenie maszyny wirtualnej z OPNsense
 
 Wspólnie z prowadzącym przywróć maszynę wirtualną z systemem **OPNsense**. Prowadzący poda identyfikator maszyny (VMID) i omówi kolejne kroki konfiguracji.
 
 ---
+<br />
+<br />
 
 ## Zadanie 5. Strefa Simple i VLAN w OPNsense
 
@@ -133,6 +147,8 @@ Utwórz VLAN dla podsieci `10.2.2.0/24`. Skonfiguruj routing tak, aby urządzeni
 Podłącz do tego VLAN-u kontenery `ct-simplev-test`, `ct-simplev-dev` i `ct-simplev-prod`. Skonfiguruj je tak, aby każdy uruchamiał się na innym węźle Proxmox VE.
 
 ---
+<br />
+<br />
 
 ## Zadanie 6. Strefa VLAN w Proxmox VE
 
@@ -154,6 +170,8 @@ W sekcji **SDN** utwórz strefę typu **VLAN**, a następnie dodaj do niej sieć
 4. Podłącz do sieci `vlan10` kontenery `ct-vlan10-test`, `ct-vlan10-dev` i `ct-vlan10-prod`. Skonfiguruj je tak, aby każdy uruchamiał się na innym węźle Proxmox VE.
 
 ---
+<br />
+<br />
 
 ## Zadanie 7. Strefa VXLAN w Proxmox VE
 
@@ -175,6 +193,8 @@ W sekcji **SDN** utwórz strefę typu **VXLAN**, a następnie dodaj do niej sie�
 4. Podłącz do sieci `vxlan30` kontenery `ct-vxlan-test`, `ct-vxlan-dev` i `ct-vxlan-prod`. Skonfiguruj je tak, aby każdy uruchamiał się na innym węźle Proxmox VE.
 
 ---
+<br />
+<br />
 
 ## Zadanie 8. Rozmieszczenie i ochrona danych kontenerów WWW
 
@@ -210,3 +230,7 @@ Uruchom wszystkie trzy kontenery TEST na jednym węźle Proxmox VE.
 | Tygodniowe | 4 |
 | Miesięczne | 12 |
 | Roczne | 1 |
+
+---
+<br />
+<br />
