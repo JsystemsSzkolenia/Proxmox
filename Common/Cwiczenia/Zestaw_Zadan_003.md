@@ -64,6 +64,65 @@ Skonfiguruj zaporę sieciową (**Firewall**) na poziomie **Datacenter** w dział
 
 Włącz zaporę i sprawdź, czy węzły nadal się komunikują. Przetestuj dostęp z adresu zaufanego oraz z adresu spoza listy.
 
+ROZWIAZANIE:
+
+wklej:
+```bash
+nano /etc/pve/firewall/cluster.fw
+```
+
+```bash
+[OPTIONS]
+
+enable: 1
+
+[ALIASES]
+
+s254 192.168.254.0/24
+s255 192.168.255.0/24
+
+[IPSET gw254]
+
+192.168.254.1 # gw254
+
+[IPSET gw255]
+
+192.168.255.1 # gw255
+
+[IPSET pbs254]
+
+192.168.254.103 # pbs
+
+[IPSET proxmox254]
+
+192.168.254.100 # proxmox01
+192.168.254.101 # proxmox02
+192.168.254.102 # proxmox03
+
+[IPSET proxmox255]
+
+192.168.255.100 # proxmox01
+192.168.255.101 # proxmox02
+192.168.255.102 # proxmox03
+
+[RULES]
+
+GROUP proxmox255 -i clusterbr1
+GROUP proxmox254 -i vmbr0
+
+[group proxmox254]
+
+IN ACCEPT -source +dc/pbs254 -dest +dc/proxmox254 -log info
+IN ACCEPT -source +dc/gw254 -dest +dc/proxmox254 -log info
+IN ACCEPT -source +dc/proxmox254 -dest +dc/proxmox254 -log info
+
+[group proxmox255]
+
+IN ACCEPT -source +dc/proxmox255 -dest +dc/proxmox255 -log info
+IN ACCEPT -source +dc/gw255 -dest +dc/proxmox255 -log info
+
+```
+
 ---
 <br />
 <br />
