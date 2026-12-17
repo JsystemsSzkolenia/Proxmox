@@ -35,12 +35,11 @@ Skonfigurujesz zaporę klastra `DemoCluster` i sieci SDN w Proxmox VE. W OPNsens
 | --- | --- | --- |
 | `local` | Directory | Każdy węzeł PVE |
 | `local-lvm` | LVM-Thin | Każdy węzeł PVE |
-| `zfs-single-disk` | ZFS | Każdy węzeł PVE |
+| `lvm-thin-single-disk` | LVM-Thin | Każdy węzeł PVE |
+| `demonfs` | Shared NFS | Każdy węzeł PVE |
 | `zfs-raidz1` | ZFS | Każdy węzeł PVE |
-| `democeph` | Ceph | Każdy węzeł PVE |
+| `democeph` | shared Ceph | Każdy węzeł PVE |
 | `pbs-raidz1` | Proxmox Backup Server | `pvedemo01pbs` |
-
-W [zadaniu 8](#zadanie-8-rozmieszczenie-i-ochrona-danych-kontenerów-www) wykorzystasz także magazyny `lvm-thin-single-disk` i `demonfs`.
 
 ---
 <br />
