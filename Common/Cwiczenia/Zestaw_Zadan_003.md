@@ -45,10 +45,10 @@ Skonfigurujesz zaporę klastra `DemoCluster` i sieci SDN w Proxmox VE. W OPNsens
 <br />
 <br />
 
-### Ustawieni hasla na kontnerze
+### Ustawienie hasła na kontenerze
 
-Zaloguj sie do proxmox SSH:
-jak root wydaj polecenie:
+Zaloguj się do proxmox SSH:
+Jako root wydaj polecenie:
 
 ```bash
 pct enter <ID_kontenera>
@@ -62,7 +62,9 @@ passwd root
 
 i ustaw swoje haslo jakie chcesz.
 
-
+---
+<br />
+<br />
 
 ## Zadanie 1. Zapora sieciowa klastra
 
