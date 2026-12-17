@@ -234,3 +234,17 @@ Uruchom wszystkie trzy kontenery TEST na jednym węźle Proxmox VE.
 ---
 <br />
 <br />
+
+## Zadanie 9:
+
+Skonfiguruj tak klaster w Proxmox VE, aby w przypadku wystąpienia problemów z którymś węzłem uruchamiał lub przenosił kontenery na inny dostępny węzeł.
+Na przykład uruchom maitenace mode na jednym z węzłów i sprawdź, czy kontenery zostaną przeniesione na inne dostępne węzły.
+
+Polecenie do włączenia trybu konserwacji na węźle:
+```bash
+ha-manager crm-command node-maintenance enable <nazwa_wezla>
+```
+Polecenie do wyłączenia trybu konserwacji na węźle:
+```bash
+ha-manager crm-command node-maintenance disable <nazwa_wezla>
+```
