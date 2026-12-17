@@ -23,7 +23,7 @@ Skonfigurujesz zaporę klastra `DemoCluster` i sieci SDN w Proxmox VE. W OPNsens
 | Proxmox02 | `pvedemo02` | `192.168.254.101` | `192.168.255.101` |
 | Proxmox03 | `pvedemo03` | `192.168.254.102` | `192.168.255.102` |
 
-**Proxmox Backup Server (PBS)** działa na hoście `ppvedemo01pbs`. Interfejs `enp1s0` ma adres IP `192.168.254.103`.
+**Proxmox Backup Server (PBS)** działa na hoście `pvedemo01pbs`. Interfejs `enp1s0` ma adres IP `192.168.254.103`.
 
 ---
 <br />
@@ -38,7 +38,7 @@ Skonfigurujesz zaporę klastra `DemoCluster` i sieci SDN w Proxmox VE. W OPNsens
 | `zfs-single-disk` | ZFS | Każdy węzeł PVE |
 | `zfs-raidz1` | ZFS | Każdy węzeł PVE |
 | `democeph` | Ceph | Każdy węzeł PVE |
-| `pbs` | Proxmox Backup Server | `ppvedemo01pbs` |
+| `pbs-raidz1` | Proxmox Backup Server | `pvedemo01pbs` |
 
 W [zadaniu 8](#zadanie-8-rozmieszczenie-i-ochrona-danych-kontenerów-www) wykorzystasz także magazyny `lvm-thin-single-disk` i `demonfs`.
 
