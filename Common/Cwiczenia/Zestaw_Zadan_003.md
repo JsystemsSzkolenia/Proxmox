@@ -46,6 +46,25 @@ W [zadaniu 8](#zadanie-8-rozmieszczenie-i-ochrona-danych-kontenerów-www) wykorz
 <br />
 <br />
 
+### Ustawieni hasla na kontnerze
+
+Zaloguj sie do proxmox SSH:
+jak root wydaj polecenie:
+
+```bash
+pct enter <ID_kontenera>
+```
+
+potem w kontnerze
+
+```bash
+passwd root
+```
+
+i ustaw swoje haslo jakie chcesz.
+
+
+
 ## Zadanie 1. Zapora sieciowa klastra
 
 Skonfiguruj zaporę sieciową (**Firewall**) na poziomie **Datacenter** w działającym klastrze `DemoCluster`. Ogranicz dostęp z zewnątrz do Proxmox VE i zachowaj komunikację między węzłami.
